@@ -640,7 +640,7 @@ export default function Home() {
             <span>Wharton Executive MBA</span>
             <span>•</span>
             <span className="flex items-center gap-1 text-wharton-navy/70">
-              <MapPin className="w-3 h-3 text-wharton-red" /> Convene Floor 4 Reception (100 Stockton)
+              <MapPin className="w-3 h-3 text-wharton-red" /> Convene Floor 4 Reception
             </span>
           </div>
           <h1 className="font-serif text-4xl md:text-5xl text-wharton-navy tracking-tight">Glover Library</h1>
@@ -984,7 +984,7 @@ export default function Home() {
             <div className="bg-white p-3.5 border-l-2 border-wharton-red border-y border-r border-wharton-navy/15 mb-5 text-xs">
               <span className="text-[10px] uppercase tracking-widest text-wharton-red font-bold block mb-1">Drop Off Books To:</span>
               <p className="font-serif text-sm font-semibold text-wharton-navy">Glover Library / Pooja</p>
-              <p className="text-charcoal/90 mt-0.5">Convene Floor 4 Reception (100 Stockton)</p>
+              <p className="text-charcoal/90 mt-0.5">Convene Floor 4 Reception</p>
               <p className="text-charcoal/90">San Francisco, CA 94108</p>
             </div>
 
@@ -1412,7 +1412,7 @@ export default function Home() {
 
       {/* Footer */}
       <footer className="border-t border-wharton-navy/10 py-8 px-6 md:px-16 text-center text-xs text-subtle">
-        <p>Glover Library • WEMBA Executive MBA Program • Convene Floor 4 Reception (100 Stockton), San Francisco</p>
+        <p>Glover Library • Wharton MBA for Executives Program • San Francisco</p>
         <p className="mt-1 font-medium text-wharton-navy">App developed by Pooja S • Curated by Gerald Glover (WG’26)</p>
       </footer>
     </div>
