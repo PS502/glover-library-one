@@ -647,59 +647,59 @@ export default function Home() {
   });
 
   return (
-    <div className="min-h-screen bg-canvas text-charcoal font-sans selection:bg-wharton-red selection:text-white">
+    <div className="min-h-screen bg-canvas text-charcoal font-sans selection:bg-wharton-red selection:text-white overflow-x-hidden">
       {/* Header / Brand Nav */}
-      <header className="border-b border-wharton-navy/10 px-6 py-8 md:px-16 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-wharton-red font-semibold mb-1">
+      <header className="border-b border-wharton-navy/10 px-4 py-6 sm:px-6 md:py-8 md:px-16 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+        <div className="w-full md:w-auto">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] sm:text-xs uppercase tracking-widest text-wharton-red font-semibold mb-1">
             <span>Wharton Executive MBA</span>
             <span>•</span>
             <span className="flex items-center gap-1 text-wharton-navy/70">
-              <MapPin className="w-3 h-3 text-wharton-red" /> San Francisco
+              <MapPin className="w-3 h-3 text-wharton-red shrink-0" /> San Francisco
             </span>
           </div>
-          <h1 className="font-serif text-4xl md:text-5xl text-wharton-navy tracking-tight">Glover Library</h1>
+          <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl text-wharton-navy tracking-tight">Glover Library</h1>
         </div>
-        <div className="flex flex-wrap gap-2 md:gap-3 text-sm font-medium">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 md:gap-3 w-full md:w-auto text-sm font-medium">
           <button 
             onClick={() => setActiveModal(isAdminLoggedIn ? 'admin-panel' : 'admin-login')}
-            className="flex items-center gap-1.5 border border-wharton-navy/20 text-wharton-navy px-3 py-2 text-xs tracking-wider uppercase hover:bg-wharton-navy hover:text-white transition-colors"
+            className="flex items-center justify-center gap-1.5 border border-wharton-navy/20 text-wharton-navy px-3 py-2 text-[11px] sm:text-xs tracking-wider uppercase hover:bg-wharton-navy hover:text-white transition-colors"
           >
-            <Lock className="w-3.5 h-3.5 text-wharton-red" /> {isAdminLoggedIn ? 'Admin Active' : 'Admin'}
+            <Lock className="w-3.5 h-3.5 text-wharton-red shrink-0" /> {isAdminLoggedIn ? 'Admin Active' : 'Admin'}
           </button>
           <button 
             onClick={() => setActiveModal('donate')}
-            className="flex items-center gap-1.5 border border-wharton-navy/20 text-wharton-navy px-3.5 py-2 text-xs tracking-wider uppercase hover:bg-wharton-navy hover:text-white transition-colors"
+            className="flex items-center justify-center gap-1.5 border border-wharton-navy/20 text-wharton-navy px-3 py-2 text-[11px] sm:text-xs tracking-wider uppercase hover:bg-wharton-navy hover:text-white transition-colors"
           >
-            <Gift className="w-4 h-4 text-wharton-red" /> Donate Book
+            <Gift className="w-4 h-4 text-wharton-red shrink-0" /> Donate Book
           </button>
           <button 
             onClick={() => handleSimulateReturnScan()}
-            className="flex items-center gap-1.5 border border-wharton-navy/20 text-wharton-navy px-3.5 py-2 text-xs tracking-wider uppercase hover:bg-wharton-navy hover:text-white transition-colors"
+            className="flex items-center justify-center gap-1.5 border border-wharton-navy/20 text-wharton-navy px-3 py-2 text-[11px] sm:text-xs tracking-wider uppercase hover:bg-wharton-navy hover:text-white transition-colors"
           >
-            <RotateCcw className="w-4 h-4 text-wharton-red" /> Return Book
+            <RotateCcw className="w-4 h-4 text-wharton-red shrink-0" /> Return Book
           </button>
           <button 
             onClick={() => setActiveModal('verify')}
-            className={`flex items-center gap-1.5 border px-3.5 py-2 text-xs tracking-wider uppercase transition-colors ${
+            className={`flex items-center justify-center gap-1.5 border px-3 py-2 text-[11px] sm:text-xs tracking-wider uppercase transition-colors ${
               user.isVerified ? 'border-emerald-700 text-emerald-800 bg-emerald-50' : 'border-wharton-navy/20 text-wharton-navy hover:bg-wharton-navy hover:text-white'
             }`}
           >
-            <Camera className="w-4 h-4 text-wharton-red" /> {user.isVerified ? '✓ PennID Verified' : 'PennID Verify'}
+            <Camera className="w-4 h-4 text-wharton-red shrink-0" /> {user.isVerified ? '✓ PennID Verified' : 'PennID Verify'}
           </button>
         </div>
       </header>
 
       {/* Editorial Hero */}
-      <section className="px-6 py-12 md:px-16 max-w-5xl mx-auto text-center">
-        <span className="inline-block border border-wharton-navy/20 px-3 py-1 text-xs uppercase tracking-widest text-wharton-navy mb-4">
+      <section className="px-4 py-8 sm:px-6 sm:py-12 md:px-16 max-w-5xl mx-auto text-center">
+        <span className="inline-block border border-wharton-navy/20 px-3 py-1 text-[11px] sm:text-xs uppercase tracking-widest text-wharton-navy mb-4">
           By WEMBA, For WEMBA
         </span>
-        <h2 className="font-serif text-3xl md:text-5xl leading-tight text-wharton-navy mb-4">
+        <h2 className="font-serif text-2xl sm:text-3xl md:text-5xl leading-tight text-wharton-navy mb-4">
           Where community meets access — extending learning beyond the classroom.
         </h2>
-        <p className="text-sm md:text-base text-charcoal/80 max-w-2xl mx-auto mb-8 leading-relaxed">
-          Founded and curated by <strong>Gerald Glover (WG’26)</strong>, Glover Library is a self-sustaining knowledge hub designed for Executive MBA participants. Request a title online for class weekend pickup at Convene Floor 4 Reception.
+        <p className="text-sm md:text-base text-charcoal/80 max-w-2xl mx-auto mb-6 sm:mb-8 leading-relaxed">
+          Founded and curated by <strong>Gerald Glover (WG’26)</strong>, Glover Library is a self-sustaining knowledge hub designed for Executive MBA participants.
         </p>
 
         {/* Smart Search Bar */}
@@ -708,43 +708,43 @@ export default function Home() {
             type="text" 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by title, author, ISBN, tag, or Dewey classification..."
-            className="w-full bg-white/90 border border-wharton-navy/20 py-4 pl-12 pr-4 font-serif placeholder:font-sans placeholder:text-subtle focus:outline-none focus:border-wharton-navy text-lg shadow-sm"
+            placeholder="Search by title, author, ISBN, tag, or shelf..."
+            className="w-full bg-white/90 border border-wharton-navy/20 py-3.5 sm:py-4 pl-10 sm:pl-12 pr-4 font-serif placeholder:font-sans placeholder:text-subtle focus:outline-none focus:border-wharton-navy text-base sm:text-lg shadow-sm rounded-none"
           />
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-wharton-navy/50" />
+          <Search className="absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-wharton-navy/50" />
         </div>
       </section>
 
       {/* Operational Highlight */}
-      <section className="bg-wharton-navy text-canvas py-8 px-6 md:px-16 my-6">
-        <div className="max-w-3xl mx-auto text-center flex flex-col md:flex-row items-center justify-center gap-4">
-          <HeartHandshake className="w-8 h-8 text-wharton-red shrink-0" />
+      <section className="bg-wharton-navy text-canvas py-6 sm:py-8 px-4 sm:px-6 md:px-16 my-4 sm:my-6">
+        <div className="max-w-3xl mx-auto text-center flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+          <HeartHandshake className="w-7 h-7 sm:w-8 sm:h-8 text-wharton-red shrink-0" />
           <div>
-            <h4 className="font-serif text-xl text-white">Request online. Pick up on class weekend.</h4>
-            <p className="text-xs text-canvas/70 mt-1">Staff stages requested titles at Convene Floor 4 Reception and confirms your pickup window via email.</p>
+            <h4 className="font-serif text-lg sm:text-xl text-white">Borrow freely. Return thoughtfully.</h4>
+            <p className="text-xs text-canvas/70 mt-1">Request in one tap—we will hand the volume directly to you during class weekend.</p>
           </div>
         </div>
       </section>
 
       {/* Catalog Grid */}
-      <section className="px-6 py-10 md:px-16 max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-baseline mb-8 gap-4">
+      <section className="px-4 py-8 sm:px-6 sm:py-10 md:px-16 max-w-7xl mx-auto">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-baseline mb-6 sm:mb-8 gap-4">
           <div>
-            <span className="text-xs uppercase tracking-widest text-wharton-navy/60">Convene Floor 4 Pickup</span>
+            <span className="text-[11px] sm:text-xs uppercase tracking-widest text-wharton-navy/60">Convene Floor 4 Pickup</span>
             <h3 className="font-serif text-2xl text-wharton-navy mt-1 flex items-center gap-2">
               Collection ({filteredBooks.length}) <Sparkles className="w-4 h-4 text-wharton-red" />
             </h3>
           </div>
           
-          {/* Multi-Tag Filter Bar */}
-          <div className="flex flex-wrap gap-2 text-xs">
+          {/* Multi-Tag Filter Bar (Horizontal scroll on mobile, wrapped on desktop) */}
+          <div className="flex overflow-x-auto md:flex-wrap gap-2 text-xs w-full md:w-auto pb-2 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0">
             {whartonTags.map((tag) => {
               const isSelected = tag === 'All' ? selectedTags.length === 0 : selectedTags.includes(tag);
               return (
                 <button
                   key={tag}
                   onClick={() => handleTagToggle(tag)}
-                  className={`px-3 py-1.5 border transition-colors ${
+                  className={`px-3 py-1.5 border transition-colors whitespace-nowrap shrink-0 ${
                     isSelected 
                       ? 'bg-wharton-navy text-white border-wharton-navy' 
                       : 'bg-white border-wharton-navy/20 text-charcoal hover:border-wharton-navy'
@@ -757,29 +757,29 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8">
           {filteredBooks.map((book) => (
             <div 
               key={book.id} 
-              className={`bg-white p-6 border transition-all flex flex-col justify-between ${
+              className={`bg-white p-5 sm:p-6 border transition-all flex flex-col justify-between ${
                 book.isCheckedOut ? 'border-dashed border-wharton-navy/30 bg-white/50' : 'border-wharton-navy/10 hover:border-wharton-navy'
               }`}
             >
               <div>
-                <div className="flex justify-between items-start text-xs text-subtle mb-3">
+                <div className="flex justify-between items-start text-xs text-subtle mb-2.5 sm:mb-3">
                   <span className="text-wharton-red font-semibold">{book.shelf}</span>
                 </div>
 
                 <h4 
                   onClick={() => { setSelectedBook(book); setActiveModal('pdp'); }}
-                  className="font-serif text-xl text-wharton-navy mb-1 cursor-pointer hover:text-wharton-red transition-colors"
+                  className="font-serif text-lg sm:text-xl text-wharton-navy mb-1 cursor-pointer hover:text-wharton-red transition-colors"
                 >
                   {book.title}
                 </h4>
                 <p className="text-sm text-charcoal/80 mb-2">{book.author}</p>
-                {book.isbn && <p className="text-[10px] font-mono text-subtle mb-4">ISBN: {book.isbn}</p>}
+                {book.isbn && <p className="text-[10px] font-mono text-subtle mb-3 sm:mb-4">ISBN: {book.isbn}</p>}
 
-                <div className="flex flex-wrap gap-1.5 mb-6">
+                <div className="flex flex-wrap gap-1.5 mb-5 sm:mb-6">
                   {book.tags.map((t, idx) => (
                     <span 
                       key={idx} 
@@ -791,7 +791,7 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-canvas flex justify-between items-center text-xs">
+              <div className="pt-4 border-t border-canvas flex justify-between items-center text-xs gap-2">
                 <div>
                   {book.isCheckedOut ? (
                     <span className="text-wharton-red font-medium flex items-center gap-1">
@@ -806,14 +806,14 @@ export default function Home() {
                 {book.isCheckedOut ? (
                   <button 
                     onClick={() => handleSimulateReturnScan(book)}
-                    className="bg-emerald-700 text-white px-3 py-1.5 text-xs uppercase tracking-wider hover:bg-emerald-800 transition-colors flex items-center gap-1.5"
+                    className="bg-emerald-700 text-white px-3 py-2 sm:py-1.5 text-xs uppercase tracking-wider hover:bg-emerald-800 transition-colors flex items-center gap-1.5 shrink-0"
                   >
                     <RotateCcw className="w-3.5 h-3.5" /> Return
                   </button>
                 ) : (
                   <button 
                     onClick={() => handleRequestBook(book)}
-                    className="bg-wharton-navy text-white px-3 py-1.5 text-xs uppercase tracking-wider hover:bg-wharton-red transition-colors flex items-center gap-1.5"
+                    className="bg-wharton-navy text-white px-3 py-2 sm:py-1.5 text-xs uppercase tracking-wider hover:bg-wharton-red transition-colors flex items-center gap-1.5 shrink-0"
                   >
                     <BookOpen className="w-3.5 h-3.5" /> Request
                   </button>
@@ -827,8 +827,8 @@ export default function Home() {
       {/* MODAL 1: Admin Passcode Login */}
       {activeModal === 'admin-login' && (
         <div className="fixed inset-0 bg-wharton-navy/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-canvas border border-wharton-navy max-w-sm w-full p-6 shadow-2xl relative">
-            <button onClick={() => setActiveModal(null)} className="absolute top-4 right-4 text-wharton-navy/50 hover:text-wharton-navy">
+          <div className="bg-canvas border border-wharton-navy max-w-sm w-full p-5 sm:p-6 shadow-2xl relative">
+            <button onClick={() => setActiveModal(null)} className="absolute top-4 right-4 text-wharton-navy/50 hover:text-wharton-navy p-1">
               <X className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-2 text-wharton-red text-xs uppercase tracking-widest font-semibold mb-1">
@@ -845,7 +845,7 @@ export default function Home() {
                   value={adminPasscode} 
                   onChange={(e) => setAdminPasscode(e.target.value)} 
                   placeholder="Enter passcode..."
-                  className="w-full bg-white border border-wharton-navy/20 p-2.5 font-serif text-wharton-navy text-center tracking-widest"
+                  className="w-full bg-white border border-wharton-navy/20 p-2.5 font-serif text-wharton-navy text-center tracking-widest text-base sm:text-sm"
                   required
                 />
               </div>
@@ -867,18 +867,18 @@ export default function Home() {
 
       {/* MODAL 2: Admin Dashboard Panel */}
       {activeModal === 'admin-panel' && (
-        <div className="fixed inset-0 bg-wharton-navy/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
-          <div className="bg-canvas border border-wharton-navy max-w-4xl w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
-            <button onClick={() => setActiveModal(null)} className="absolute top-4 right-4 text-wharton-navy/50 hover:text-wharton-navy">
+        <div className="fixed inset-0 bg-wharton-navy/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 z-50">
+          <div className="bg-canvas border border-wharton-navy max-w-4xl w-full p-4 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button onClick={() => setActiveModal(null)} className="absolute top-4 right-4 text-wharton-navy/50 hover:text-wharton-navy p-1">
               <X className="w-5 h-5" />
             </button>
             
-            <div className="flex justify-between items-start mb-6 border-b border-wharton-navy/10 pb-4">
+            <div className="flex flex-col sm:flex-row justify-between items-start gap-3 mb-6 border-b border-wharton-navy/10 pb-4 pr-8">
               <div>
                 <div className="flex items-center gap-2 text-emerald-700 text-xs uppercase tracking-widest font-semibold mb-1">
                   <ShieldCheck className="w-4 h-4" /> Integrated Admin Mode Active
                 </div>
-                <h3 className="font-serif text-3xl text-wharton-navy">Librarian Dashboard</h3>
+                <h3 className="font-serif text-2xl sm:text-3xl text-wharton-navy">Librarian Dashboard</h3>
               </div>
               <button 
                 onClick={handleExportCSV}
@@ -888,11 +888,11 @@ export default function Home() {
               </button>
             </div>
 
-            <div className="flex justify-between items-center mb-4 text-xs">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 text-xs">
               <span className="font-serif text-base text-wharton-navy font-semibold">
                 Inventory Status ({adminFilteredBooks.length} titles)
               </span>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button 
                   onClick={() => setAdminStockFilter('all')}
                   className={`px-3 py-1 border ${adminStockFilter === 'all' ? 'bg-wharton-navy text-white' : 'bg-white'}`}
@@ -915,7 +915,7 @@ export default function Home() {
             </div>
 
             <div className="bg-white border border-wharton-navy/15 overflow-x-auto mb-6">
-              <table className="w-full text-left text-xs">
+              <table className="w-full text-left text-xs min-w-[600px]">
                 <thead className="bg-wharton-navy text-canvas uppercase tracking-wider font-semibold border-b border-wharton-navy/20">
                   <tr>
                     <th className="p-3">Title & Author</th>
@@ -966,7 +966,7 @@ export default function Home() {
             <div className="border-t border-wharton-navy/10 pt-4">
               <h4 className="font-serif text-lg text-wharton-navy mb-2">Verified Patron Audit Log</h4>
               {user.isVerified ? (
-                <div className="bg-white p-4 border border-wharton-navy/15 text-xs flex justify-between items-center">
+                <div className="bg-white p-4 border border-wharton-navy/15 text-xs flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                   <div>
                     <p className="font-serif text-sm font-semibold text-wharton-navy">{user.name} ({user.cohort})</p>
                     <p className="text-subtle">PennID: {user.pennId} • {user.email} • {user.phone}</p>
@@ -986,8 +986,8 @@ export default function Home() {
       {/* MODAL 3: Donate a Book Modal */}
       {activeModal === 'donate' && (
         <div className="fixed inset-0 bg-wharton-navy/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-canvas border border-wharton-navy max-w-md w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
-            <button onClick={() => setActiveModal(null)} className="absolute top-4 right-4 text-wharton-navy/50 hover:text-wharton-navy">
+          <div className="bg-canvas border border-wharton-navy max-w-md w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button onClick={() => setActiveModal(null)} className="absolute top-4 right-4 text-wharton-navy/50 hover:text-wharton-navy p-1">
               <X className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-2 text-wharton-red text-xs uppercase tracking-widest font-semibold mb-1">
@@ -1011,7 +1011,7 @@ export default function Home() {
                   value={donationForm.title} 
                   onChange={(e) => setDonationForm({ ...donationForm, title: e.target.value })} 
                   placeholder="e.g. Good to Great"
-                  className="w-full bg-white border border-wharton-navy/20 p-2 font-serif text-wharton-navy" 
+                  className="w-full bg-white border border-wharton-navy/20 p-2 font-serif text-wharton-navy text-base sm:text-sm" 
                   required
                 />
               </div>
@@ -1023,7 +1023,7 @@ export default function Home() {
                   value={donationForm.author} 
                   onChange={(e) => setDonationForm({ ...donationForm, author: e.target.value })} 
                   placeholder="e.g. Jim Collins"
-                  className="w-full bg-white border border-wharton-navy/20 p-2 font-serif text-wharton-navy" 
+                  className="w-full bg-white border border-wharton-navy/20 p-2 font-serif text-wharton-navy text-base sm:text-sm" 
                   required
                 />
               </div>
@@ -1033,7 +1033,7 @@ export default function Home() {
                 <select 
                   value={donationForm.tag} 
                   onChange={(e) => setDonationForm({ ...donationForm, tag: e.target.value })}
-                  className="w-full bg-white border border-wharton-navy/20 p-2 font-serif text-wharton-navy"
+                  className="w-full bg-white border border-wharton-navy/20 p-2 font-serif text-wharton-navy text-base sm:text-sm"
                 >
                   {whartonTags.filter((t) => t !== 'All').map((t) => (
                     <option key={t} value={t}>{t}</option>
@@ -1041,7 +1041,7 @@ export default function Home() {
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-wharton-navy/10">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-wharton-navy/10">
                 <div>
                   <label className="block text-[10px] uppercase text-subtle mb-1 font-semibold">Your Name (Donor Credit) *</label>
                   <input 
@@ -1049,7 +1049,7 @@ export default function Home() {
                     value={donationForm.donorName || user.name} 
                     onChange={(e) => setDonationForm({ ...donationForm, donorName: e.target.value })} 
                     placeholder="e.g. Gerald Glover"
-                    className="w-full bg-white border border-wharton-navy/20 p-2 font-serif text-wharton-navy" 
+                    className="w-full bg-white border border-wharton-navy/20 p-2 font-serif text-wharton-navy text-base sm:text-sm" 
                     required
                   />
                 </div>
@@ -1060,7 +1060,7 @@ export default function Home() {
                     value={donationForm.donorCohort} 
                     onChange={(e) => setDonationForm({ ...donationForm, donorCohort: e.target.value })} 
                     placeholder="e.g. WG'26"
-                    className="w-full bg-white border border-wharton-navy/20 p-2 font-serif text-wharton-navy" 
+                    className="w-full bg-white border border-wharton-navy/20 p-2 font-serif text-wharton-navy text-base sm:text-sm" 
                   />
                 </div>
               </div>
@@ -1079,7 +1079,7 @@ export default function Home() {
       {/* MODAL 4: Return Processing Modal */}
       {activeModal === 'return-scanning' && selectedBook && (
         <div className="fixed inset-0 bg-wharton-navy/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
-          <div className="bg-white border-2 border-wharton-navy max-w-sm w-full p-8 shadow-2xl text-center">
+          <div className="bg-white border-2 border-wharton-navy max-w-sm w-full p-6 sm:p-8 shadow-2xl text-center">
             <RotateCcw className="w-12 h-12 text-emerald-700 mx-auto mb-4 animate-spin" />
             <h3 className="font-serif text-2xl text-wharton-navy mb-2">Processing Return...</h3>
             <p className="text-xs text-subtle">Preparing return record for <strong>"{selectedBook.title}"</strong>.</p>
@@ -1090,10 +1090,10 @@ export default function Home() {
       {/* MODAL 5: PennID Verification Modal */}
       {activeModal === 'verify' && (
         <div className="fixed inset-0 bg-wharton-navy/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-canvas border border-wharton-navy max-w-md w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+          <div className="bg-canvas border border-wharton-navy max-w-md w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
             <button 
               onClick={() => { setActiveModal(null); setOcrError(''); setOcrSuccess(''); }} 
-              className="absolute top-4 right-4 text-wharton-navy/50 hover:text-wharton-navy"
+              className="absolute top-4 right-4 text-wharton-navy/50 hover:text-wharton-navy p-1"
             >
               <X className="w-5 h-5" />
             </button>
@@ -1132,7 +1132,7 @@ export default function Home() {
                   ) : (
                     <div className="py-4 flex flex-col items-center">
                       <Upload className="w-8 h-8 text-wharton-navy/40 mb-2" />
-                      <span className="text-xs text-wharton-navy font-medium">Click to upload or capture PennID</span>
+                      <span className="text-xs text-wharton-navy font-medium">Tap to capture or upload PennID</span>
                       <span className="text-[10px] text-subtle mt-1">Accepts physical card camera shots & JPG/PNG files</span>
                     </div>
                   )}
@@ -1163,7 +1163,7 @@ export default function Home() {
 
               {/* 2. Auto-Extracted & Editable Mandatory Form Fields */}
               <div className="space-y-3 text-sm border-t border-wharton-navy/10 pt-4">
-                <div className="flex justify-between items-baseline">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-baseline gap-1">
                   <label className="block text-xs uppercase text-subtle font-semibold">
                     2. Auto-Extracted & Mandatory Fields *
                   </label>
@@ -1179,7 +1179,7 @@ export default function Home() {
                     value={user.name} 
                     onChange={(e) => setUser({ ...user, name: e.target.value })} 
                     placeholder="e.g. Gerald Glover"
-                    className="w-full bg-white border border-wharton-navy/20 p-2 font-serif text-xs text-wharton-navy" 
+                    className="w-full bg-white border border-wharton-navy/20 p-2 font-serif text-base sm:text-xs text-wharton-navy" 
                     required
                   />
                 </div>
@@ -1193,12 +1193,12 @@ export default function Home() {
                     value={user.pennId} 
                     onChange={(e) => setUser({ ...user, pennId: e.target.value })} 
                     placeholder="8-digit PennID (e.g. 84920134)"
-                    className="w-full bg-white border border-wharton-navy/20 p-2 font-mono text-xs text-wharton-navy" 
+                    className="w-full bg-white border border-wharton-navy/20 p-2 font-mono text-base sm:text-xs text-wharton-navy" 
                     required
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[10px] uppercase text-subtle mb-1 font-semibold">
                       Program / Cohort *
@@ -1208,7 +1208,7 @@ export default function Home() {
                       value={user.cohort} 
                       onChange={(e) => setUser({ ...user, cohort: e.target.value })} 
                       placeholder="e.g. WG'26"
-                      className="w-full bg-white border border-wharton-navy/20 p-2 font-serif text-xs text-wharton-navy" 
+                      className="w-full bg-white border border-wharton-navy/20 p-2 font-serif text-base sm:text-xs text-wharton-navy" 
                       required
                     />
                   </div>
@@ -1221,7 +1221,7 @@ export default function Home() {
                       value={user.phone} 
                       onChange={(e) => setUser({ ...user, phone: e.target.value })} 
                       placeholder="(415) 000-0000"
-                      className="w-full bg-white border border-wharton-navy/20 p-2 font-serif text-xs text-wharton-navy" 
+                      className="w-full bg-white border border-wharton-navy/20 p-2 font-serif text-base sm:text-xs text-wharton-navy" 
                       required
                     />
                   </div>
@@ -1236,7 +1236,7 @@ export default function Home() {
                     value={user.email} 
                     onChange={(e) => setUser({ ...user, email: e.target.value })} 
                     placeholder="username@wharton.upenn.edu"
-                    className="w-full bg-white border border-wharton-navy/20 p-2 font-serif text-xs text-wharton-navy" 
+                    className="w-full bg-white border border-wharton-navy/20 p-2 font-serif text-base sm:text-xs text-wharton-navy" 
                     required
                   />
                   <span className="text-[10px] text-subtle mt-1 block">Must end with <strong>penn.edu</strong></span>
@@ -1258,7 +1258,7 @@ export default function Home() {
                 href="mailto:pooja502@upenn.edu?subject=Glover%20Library%20PennID%20Support" 
                 className="text-[11px] text-wharton-red hover:underline flex items-center justify-center gap-1.5"
               >
-                <AlertCircle className="w-3.5 h-3.5" />
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                 Don't have access to PennID or ran into issues? Reach out to support
               </a>
             </div>
@@ -1269,8 +1269,8 @@ export default function Home() {
       {/* MODAL 6: Verification Reminder Interstitial */}
       {activeModal === 'verify-reminder' && (
         <div className="fixed inset-0 bg-wharton-navy/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-canvas border-2 border-wharton-red max-w-sm w-full p-6 shadow-2xl relative text-center">
-            <button onClick={() => setActiveModal(null)} className="absolute top-4 right-4 text-wharton-navy/50 hover:text-wharton-navy">
+          <div className="bg-canvas border-2 border-wharton-red max-w-sm w-full p-5 sm:p-6 shadow-2xl relative text-center">
+            <button onClick={() => setActiveModal(null)} className="absolute top-4 right-4 text-wharton-navy/50 hover:text-wharton-navy p-1">
               <X className="w-5 h-5" />
             </button>
             <ShieldAlert className="w-12 h-12 text-wharton-red mx-auto mb-3" />
@@ -1291,16 +1291,16 @@ export default function Home() {
       {/* MODAL 7: Product Detail Page (PDP) */}
       {activeModal === 'pdp' && selectedBook && (
         <div className="fixed inset-0 bg-wharton-navy/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-canvas border border-wharton-navy max-w-lg w-full p-8 shadow-2xl relative">
-            <button onClick={() => setActiveModal(null)} className="absolute top-4 right-4 text-wharton-navy/50 hover:text-wharton-navy">
+          <div className="bg-canvas border border-wharton-navy max-w-lg w-full p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button onClick={() => setActiveModal(null)} className="absolute top-4 right-4 text-wharton-navy/50 hover:text-wharton-navy p-1">
               <X className="w-5 h-5" />
             </button>
             
-            <div className="flex justify-between items-start text-xs text-subtle mb-2">
+            <div className="flex justify-between items-start text-xs text-subtle mb-2 pr-6">
               <span className="text-wharton-red font-semibold">{selectedBook.shelf}</span>
             </div>
 
-            <h2 className="font-serif text-3xl text-wharton-navy mb-1">{selectedBook.title}</h2>
+            <h2 className="font-serif text-2xl sm:text-3xl text-wharton-navy mb-1">{selectedBook.title}</h2>
             <p className="text-base text-charcoal/80 mb-1">{selectedBook.author}</p>
             {selectedBook.isbn && <p className="text-xs font-mono text-subtle mb-4">ISBN: {selectedBook.isbn}</p>}
 
@@ -1319,7 +1319,7 @@ export default function Home() {
               </div>
             )}
 
-            <div className="pt-4 border-t border-wharton-navy/10 flex justify-between items-center text-xs">
+            <div className="pt-4 border-t border-wharton-navy/10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
               <div>
                 {selectedBook.isCheckedOut ? (
                   <span className="text-wharton-red font-medium">● Checked Out / Requested</span>
@@ -1330,14 +1330,14 @@ export default function Home() {
               {selectedBook.isCheckedOut ? (
                 <button 
                   onClick={() => handleSimulateReturnScan(selectedBook)}
-                  className="bg-emerald-700 text-white px-4 py-2 text-xs uppercase tracking-wider hover:bg-emerald-800 transition-colors flex items-center gap-2"
+                  className="w-full sm:w-auto justify-center bg-emerald-700 text-white px-4 py-2.5 sm:py-2 text-xs uppercase tracking-wider hover:bg-emerald-800 transition-colors flex items-center gap-2"
                 >
                   <RotateCcw className="w-4 h-4" /> Return Book
                 </button>
               ) : (
                 <button 
                   onClick={() => handleRequestBook(selectedBook)}
-                  className="bg-wharton-navy text-white px-4 py-2 text-xs uppercase tracking-wider hover:bg-wharton-red transition-colors flex items-center gap-2"
+                  className="w-full sm:w-auto justify-center bg-wharton-navy text-white px-4 py-2.5 sm:py-2 text-xs uppercase tracking-wider hover:bg-wharton-red transition-colors flex items-center gap-2"
                 >
                   <BookOpen className="w-4 h-4" /> Request Book
                 </button>
@@ -1350,20 +1350,20 @@ export default function Home() {
       {/* MODAL 8: Request Confirmation Modal */}
       {activeModal === 'checkout' && selectedBook && (
         <div className="fixed inset-0 bg-wharton-navy/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-canvas border border-wharton-navy max-w-md w-full p-6 shadow-2xl relative">
-            <button onClick={() => setActiveModal(null)} className="absolute top-4 right-4 text-wharton-navy/50 hover:text-wharton-navy">
+          <div className="bg-canvas border border-wharton-navy max-w-md w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button onClick={() => setActiveModal(null)} className="absolute top-4 right-4 text-wharton-navy/50 hover:text-wharton-navy p-1">
               <X className="w-5 h-5" />
             </button>
             
-            <div className="flex items-center gap-2 text-wharton-red text-xs uppercase tracking-widest font-semibold mb-1">
-              <Calendar className="w-4 h-4" /> Request for Class Weekend Pickup
+            <div className="flex items-center gap-2 text-wharton-red text-xs uppercase tracking-widest font-semibold mb-1 pr-6">
+              <Calendar className="w-4 h-4 shrink-0" /> Request for Class Weekend Pickup
             </div>
-            <h3 className="font-serif text-2xl text-wharton-navy mt-1 mb-4">{selectedBook.title}</h3>
+            <h3 className="font-serif text-xl sm:text-2xl text-wharton-navy mt-1 mb-4">{selectedBook.title}</h3>
 
-            <div className="bg-white p-4 border border-wharton-navy/10 space-y-2.5 text-xs mb-4">
-              <div className="flex justify-between"><span className="text-subtle">Author:</span> <span className="font-medium">{selectedBook.author}</span></div>
-              <div className="flex justify-between"><span className="text-subtle">Pickup Location:</span> <span className="font-medium text-wharton-navy">Convene Floor 4 Reception</span></div>
-              <div className="flex justify-between"><span className="text-subtle">Patron:</span> <span className="font-medium">{user.name || 'Gerald Glover'} ({user.cohort})</span></div>
+            <div className="bg-white p-3.5 sm:p-4 border border-wharton-navy/10 space-y-2.5 text-xs mb-4">
+              <div className="flex justify-between gap-2"><span className="text-subtle">Author:</span> <span className="font-medium text-right">{selectedBook.author}</span></div>
+              <div className="flex justify-between gap-2"><span className="text-subtle">Pickup Location:</span> <span className="font-medium text-wharton-navy text-right">Convene Floor 4 Reception</span></div>
+              <div className="flex justify-between gap-2"><span className="text-subtle">Patron:</span> <span className="font-medium text-right">{user.name || 'Gerald Glover'} ({user.cohort})</span></div>
               <div className="pt-2 border-t border-wharton-navy/10 text-[11px] text-subtle leading-relaxed">
                 Staff will bring your book to Convene Floor 4 Reception and email you once it is ready. Loan period starts at pickup (<strong>28 days</strong> standard, or <strong>14 days</strong> if waitlisted).
               </div>
@@ -1377,7 +1377,7 @@ export default function Home() {
                 required
                 value={pickupDate}
                 onChange={(e) => setPickupDate(e.target.value)}
-                className="w-full bg-white border border-wharton-navy/20 p-2.5 font-serif text-xs text-wharton-navy focus:outline-none focus:border-wharton-navy"
+                className="w-full bg-white border border-wharton-navy/20 p-2.5 font-serif text-base sm:text-xs text-wharton-navy focus:outline-none focus:border-wharton-navy"
               >
                 {upcomingDates.map((dateObj) => (
                   <option key={dateObj.value} value={dateObj.value}>
@@ -1400,19 +1400,19 @@ export default function Home() {
       {/* MODAL 9: Return Confirmation Modal */}
       {activeModal === 'return-confirm' && selectedBook && (
         <div className="fixed inset-0 bg-wharton-navy/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-canvas border border-wharton-navy max-w-md w-full p-6 shadow-2xl relative">
-            <button onClick={() => setActiveModal(null)} className="absolute top-4 right-4 text-wharton-navy/50 hover:text-wharton-navy">
+          <div className="bg-canvas border border-wharton-navy max-w-md w-full p-5 sm:p-6 shadow-2xl relative">
+            <button onClick={() => setActiveModal(null)} className="absolute top-4 right-4 text-wharton-navy/50 hover:text-wharton-navy p-1">
               <X className="w-5 h-5" />
             </button>
             
             <div className="flex items-center gap-2 text-emerald-700 text-xs uppercase tracking-widest font-semibold mb-1">
               <CheckCircle2 className="w-4 h-4" /> Return Confirmation
             </div>
-            <h3 className="font-serif text-2xl text-wharton-navy mt-1 mb-4">{selectedBook.title}</h3>
+            <h3 className="font-serif text-xl sm:text-2xl text-wharton-navy mt-1 mb-4">{selectedBook.title}</h3>
 
             <div className="bg-white p-4 border border-wharton-navy/10 space-y-2 text-xs mb-6">
-              <div className="flex justify-between"><span className="text-subtle">Author:</span> <span className="font-medium">{selectedBook.author}</span></div>
-              <div className="flex justify-between"><span className="text-subtle">Drop-off Location:</span> <span className="font-medium text-wharton-navy">Convene Floor 4 Reception</span></div>
+              <div className="flex justify-between gap-2"><span className="text-subtle">Author:</span> <span className="font-medium text-right">{selectedBook.author}</span></div>
+              <div className="flex justify-between gap-2"><span className="text-subtle">Drop-off Location:</span> <span className="font-medium text-wharton-navy text-right">Convene Floor 4 Reception</span></div>
             </div>
 
             <button 
@@ -1426,7 +1426,7 @@ export default function Home() {
       )}
 
       {/* Footer */}
-      <footer className="border-t border-wharton-navy/10 py-8 px-6 md:px-16 text-center text-xs text-subtle">
+      <footer className="border-t border-wharton-navy/10 py-8 px-4 sm:px-6 md:px-16 text-center text-xs text-subtle">
         <p>Glover Library • Wharton MBA for Executives Program • San Francisco</p>
         <p className="mt-1 font-medium text-wharton-navy">App developed by Pooja S • Curated by Gerald Glover (WG’26)</p>
       </footer>
