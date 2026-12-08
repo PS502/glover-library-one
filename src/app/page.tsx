@@ -154,13 +154,8 @@ export default function Home() {
   // Sync live circulation status from Google Sheets on page load
   useEffect(() => {
     async function syncLiveCatalog() {
-      const webhookUrl = process.env.NEXT_PUBLIC_GOOGLE_SHEETS_WEBHOOK_URL;
-      if (!webhookUrl) return;
-
       try {
-        const res = await fetch(webhookUrl);
-        const statusMap = await res.json();
-        if (!statusMap || statusMap.error) return;
+        const res = await fetch('/api/send-checkout');
 
         setBooks((prev) =>
           prev.map((book) => {
