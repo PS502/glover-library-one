@@ -67,10 +67,10 @@ const CLASS_WEEKEND_OPTIONS = [
   { value: "2027-03-27", label: "Sat, Mar 27, 2027 (WEMBA 52)" },
   { value: "2027-04-09", label: "Fri, Apr 9, 2027 (WEMBA 52)" },
   { value: "2027-04-10", label: "Sat, Apr 10, 2027 (WEMBA 52)" },
-  { value: "2027-04-30", label: "Fri, Apr 30, 2027 (WEMBA 52 — Term 4)" },
-  { value: "2027-05-01", label: "Sat, May 1, 2027 (WEMBA 52 — Term 4)" },
-  { value: "2027-05-21", label: "Fri, May 21, 2027 (WEMBA 52 — Term 4)" },
-  { value: "2027-05-22", label: "Sat, May 22, 2027 (WEMBA 52 — Term 4)" },
+  { value: "2027-04-30", label: "Fri, Apr 30, 2027 (WEMBA 52)" },
+  { value: "2027-05-01", label: "Sat, May 1, 2027 (WEMBA 52)" },
+  { value: "2027-05-21", label: "Fri, May 21, 2027 (WEMBA 52)" },
+  { value: "2027-05-22", label: "Sat, May 22, 2027 (WEMBA 52)" },
 ];
 
 export default function Home() {
