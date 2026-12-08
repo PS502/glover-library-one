@@ -9,7 +9,6 @@ import {
   HeartHandshake, 
   CheckCircle2, 
   X, 
-  Radio, 
   Upload, 
   AlertCircle, 
   RotateCcw, 
@@ -19,7 +18,8 @@ import {
   Download, 
   RefreshCw, 
   Calendar, 
-  ShieldAlert 
+  ShieldAlert,
+  BookOpen
 } from 'lucide-react';
 import Tesseract from 'tesseract.js';
 
@@ -105,7 +105,7 @@ export default function Home() {
 
   // Active Modals & Filters
   const [activeModal, setActiveModal] = useState<
-    'verify' | 'pdp' | 'rfid-scanning' | 'return-scanning' | 'checkout' | 'return-confirm' | 'donate' | 'admin-login' | 'admin-panel' | 'verify-reminder' | null
+    'verify' | 'pdp' | 'return-scanning' | 'checkout' | 'return-confirm' | 'donate' | 'admin-login' | 'admin-panel' | 'verify-reminder' | null
   >(null);
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -156,11 +156,19 @@ export default function Home() {
     async function syncLiveCatalog() {
       try {
         const res = await fetch('/api/send-checkout');
+        const statusMap = await res.json();
 
         setBooks((prev) =>
           prev.map((book) => {
             const record = statusMap[book.title.trim().toLowerCase()];
-            if (record && (record.status === 'requested' || record.status === 'checked out' || record.status === 'borrowed')) {
+            if (
+              record &&
+              (record.status === 'requested' ||
+                record.status === 'ready for pickup' ||
+                record.status === 'collected' ||
+                record.status === 'checked out' ||
+                record.status === 'borrowed')
+            ) {
               return {
                 ...book,
                 isCheckedOut: true,
@@ -345,7 +353,7 @@ export default function Home() {
     }
   };
 
-  // Calculate 28-day due date anchored to the selected class weekend pickup date
+  // Calculate 28-day due date anchored to a reference date
   const getCalculatedDueDate = (basePickupStr?: string) => {
     let baseDate = new Date();
     if (basePickupStr) {
@@ -496,20 +504,16 @@ export default function Home() {
     a.click();
   };
 
-  const handleSimulateScan = (book: Book) => {
+  const handleRequestBook = (book: Book) => {
     setSelectedBook(book);
-    setActiveModal('rfid-scanning');
+    const savedUser = localStorage.getItem('glover_library_user');
+    const isVerified = user.isVerified || (savedUser && JSON.parse(savedUser).isVerified);
 
-    setTimeout(() => {
-      const savedUser = localStorage.getItem('glover_library_user');
-      const isVerified = user.isVerified || (savedUser && JSON.parse(savedUser).isVerified);
-
-      if (isVerified) {
-        setActiveModal('checkout');
-      } else {
-        setActiveModal('verify');
-      }
-    }, 1500);
+    if (isVerified) {
+      setActiveModal('checkout');
+    } else {
+      setActiveModal('verify');
+    }
   };
 
   const handleSimulateReturnScan = (book?: Book) => {
@@ -546,7 +550,8 @@ export default function Home() {
       return;
     }
 
-    const calculatedDue = getCalculatedDueDate(pickupDate);
+    const selectedWindowObj = upcomingDates.find((opt) => opt.value === pickupDate);
+    const pickupWindowLabel = selectedWindowObj ? selectedWindowObj.label : pickupDate;
 
     setBooks((prev) =>
       prev.map((b) =>
@@ -557,7 +562,7 @@ export default function Home() {
               checkedOutBy: user.name || 'Gerald Glover',
               borrowerEmail: user.email || '',
               borrowerPhone: user.phone || '',
-              dueDate: calculatedDue
+              dueDate: ''
             }
           : b
       )
@@ -575,13 +580,14 @@ export default function Home() {
           pennKey: user.email ? user.email.split('@')[0] : '',
           bookTitle: selectedBook?.title || 'Book',
           bookAuthor: selectedBook?.author || '',
-          shelf: selectedBook?.shelf || 'Convene, 4th floor — Front Desk',
+          shelf: selectedBook?.shelf || 'Off-Site Storage',
+          pickupWindow: pickupWindowLabel,
           pickupDate: pickupDate,
-          dueDate: calculatedDue
+          status: 'Requested'
         }),
       });
     } catch (err) {
-      console.error("Failed to trigger checkout email", err);
+      console.error("Failed to trigger request email", err);
     }
   };
 
@@ -605,7 +611,7 @@ export default function Home() {
     setBooks((prev) => [newBook, ...prev]);
     setDonationForm({ title: '', author: '', tag: 'Strategic Management', donorName: '', donorCohort: "WG'26" });
     setActiveModal(null);
-    alert(`Thank you! "${newBook.title}" has been registered. Please send or drop off your book at 2 Harrison St, Fl 6!`);
+    alert(`Thank you! "${newBook.title}" has been registered. Please drop off your book at Convene Floor 4 Reception!`);
   };
 
   const filteredBooks = books.filter((book) => {
@@ -634,7 +640,7 @@ export default function Home() {
             <span>Wharton Executive MBA</span>
             <span>•</span>
             <span className="flex items-center gap-1 text-wharton-navy/70">
-              <MapPin className="w-3 h-3 text-wharton-red" /> 2 Harrison St, Fl 6 (612-615 Break Area)
+              <MapPin className="w-3 h-3 text-wharton-red" /> Convene Floor 4 Reception (100 Stockton)
             </span>
           </div>
           <h1 className="font-serif text-4xl md:text-5xl text-wharton-navy tracking-tight">Glover Library</h1>
@@ -678,7 +684,7 @@ export default function Home() {
           Where community meets access — extending learning beyond the classroom.
         </h2>
         <p className="text-sm md:text-base text-charcoal/80 max-w-2xl mx-auto mb-8 leading-relaxed">
-          Founded and curated by <strong>Gerald Glover (WG’26)</strong>, Glover Library is a self-sustaining knowledge hub designed for Executive MBA participants.
+          Founded and curated by <strong>Gerald Glover (WG’26)</strong>, Glover Library is a self-sustaining knowledge hub designed for Executive MBA participants. Request a title online for class weekend pickup at Convene Floor 4 Reception.
         </p>
 
         {/* Smart Search Bar */}
@@ -699,8 +705,8 @@ export default function Home() {
         <div className="max-w-3xl mx-auto text-center flex flex-col md:flex-row items-center justify-center gap-4">
           <HeartHandshake className="w-8 h-8 text-wharton-red shrink-0" />
           <div>
-            <h4 className="font-serif text-xl text-white">Borrow freely. Return thoughtfully.</h4>
-            <p className="text-xs text-canvas/70 mt-1">Every timely return ensures your classmates have access when they need it.</p>
+            <h4 className="font-serif text-xl text-white">Request online. Pick up on class weekend.</h4>
+            <p className="text-xs text-canvas/70 mt-1">Staff stages requested titles at Convene Floor 4 Reception and confirms your pickup window via email.</p>
           </div>
         </div>
       </section>
@@ -709,7 +715,7 @@ export default function Home() {
       <section className="px-6 py-10 md:px-16 max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-baseline mb-8 gap-4">
           <div>
-            <span className="text-xs uppercase tracking-widest text-wharton-navy/60">6th Floor Break Area</span>
+            <span className="text-xs uppercase tracking-widest text-wharton-navy/60">Convene Floor 4 Pickup</span>
             <h3 className="font-serif text-2xl text-wharton-navy mt-1 flex items-center gap-2">
               Collection ({filteredBooks.length}) <Sparkles className="w-4 h-4 text-wharton-red" />
             </h3>
@@ -774,7 +780,7 @@ export default function Home() {
                 <div>
                   {book.isCheckedOut ? (
                     <span className="text-wharton-red font-medium flex items-center gap-1">
-                      ● Borrowed
+                      ● Checked Out / Requested
                     </span>
                   ) : (
                     <span className="text-emerald-700 font-medium flex items-center gap-1">
@@ -791,10 +797,10 @@ export default function Home() {
                   </button>
                 ) : (
                   <button 
-                    onClick={() => handleSimulateScan(book)}
+                    onClick={() => handleRequestBook(book)}
                     className="bg-wharton-navy text-white px-3 py-1.5 text-xs uppercase tracking-wider hover:bg-wharton-red transition-colors flex items-center gap-1.5"
                   >
-                    <Radio className="w-3.5 h-3.5" /> Scan
+                    <BookOpen className="w-3.5 h-3.5" /> Request
                   </button>
                 )}
               </div>
@@ -914,7 +920,7 @@ export default function Home() {
                       <td className="p-3 text-wharton-red font-medium">{b.shelf}</td>
                       <td className="p-3">
                         {b.isCheckedOut ? (
-                          <span className="text-wharton-red font-semibold">● Borrowed</span>
+                          <span className="text-wharton-red font-semibold">● Checked Out</span>
                         ) : (
                           <span className="text-emerald-700 font-semibold">● Available</span>
                         )}
@@ -976,10 +982,10 @@ export default function Home() {
             <p className="text-xs text-subtle mb-4">Enrich our collection by contributing a book.</p>
 
             <div className="bg-white p-3.5 border-l-2 border-wharton-red border-y border-r border-wharton-navy/15 mb-5 text-xs">
-              <span className="text-[10px] uppercase tracking-widest text-wharton-red font-bold block mb-1">Ship or Drop Off Books To:</span>
+              <span className="text-[10px] uppercase tracking-widest text-wharton-red font-bold block mb-1">Drop Off Books To:</span>
               <p className="font-serif text-sm font-semibold text-wharton-navy">Glover Library / Pooja</p>
-              <p className="text-charcoal/90 mt-0.5">2 Harrison St, Fl 6</p>
-              <p className="text-charcoal/90">San Francisco, CA 94105</p>
+              <p className="text-charcoal/90 mt-0.5">Convene Floor 4 Reception (100 Stockton)</p>
+              <p className="text-charcoal/90">San Francisco, CA 94108</p>
             </div>
 
             <form onSubmit={handleDonateBookSubmit} className="space-y-3 text-sm">
@@ -1055,29 +1061,18 @@ export default function Home() {
         </div>
       )}
 
-      {/* MODAL 4: RFID Checkout Scanning Modal */}
-      {activeModal === 'rfid-scanning' && selectedBook && (
-        <div className="fixed inset-0 bg-wharton-navy/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
-          <div className="bg-white border-2 border-wharton-navy max-w-sm w-full p-8 shadow-2xl text-center">
-            <Radio className="w-12 h-12 text-wharton-red mx-auto mb-4 animate-pulse" />
-            <h3 className="font-serif text-2xl text-wharton-navy mb-2">Scanning RFID Tag...</h3>
-            <p className="text-xs text-subtle">Hold device near the RFID tag on inside cover of <strong>"{selectedBook.title}"</strong>.</p>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL 5: RFID Return Scanning Modal */}
+      {/* MODAL 4: Return Processing Modal */}
       {activeModal === 'return-scanning' && selectedBook && (
         <div className="fixed inset-0 bg-wharton-navy/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
           <div className="bg-white border-2 border-wharton-navy max-w-sm w-full p-8 shadow-2xl text-center">
             <RotateCcw className="w-12 h-12 text-emerald-700 mx-auto mb-4 animate-spin" />
-            <h3 className="font-serif text-2xl text-wharton-navy mb-2">Scanning Tag for Return...</h3>
-            <p className="text-xs text-subtle">Reading RFID drop-off tag for <strong>"{selectedBook.title}"</strong>.</p>
+            <h3 className="font-serif text-2xl text-wharton-navy mb-2">Processing Return...</h3>
+            <p className="text-xs text-subtle">Preparing return record for <strong>"{selectedBook.title}"</strong>.</p>
           </div>
         </div>
       )}
 
-      {/* MODAL 6: PennID Verification Modal */}
+      {/* MODAL 5: PennID Verification Modal */}
       {activeModal === 'verify' && (
         <div className="fixed inset-0 bg-wharton-navy/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-canvas border border-wharton-navy max-w-md w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
@@ -1256,7 +1251,7 @@ export default function Home() {
         </div>
       )}
 
-      {/* MODAL 7: Verification Reminder Interstitial */}
+      {/* MODAL 6: Verification Reminder Interstitial */}
       {activeModal === 'verify-reminder' && (
         <div className="fixed inset-0 bg-wharton-navy/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-canvas border-2 border-wharton-red max-w-sm w-full p-6 shadow-2xl relative text-center">
@@ -1266,7 +1261,7 @@ export default function Home() {
             <ShieldAlert className="w-12 h-12 text-wharton-red mx-auto mb-3" />
             <h3 className="font-serif text-2xl text-wharton-navy mb-2">PennID Verification Required</h3>
             <p className="text-xs text-subtle mb-6 leading-relaxed">
-              Please complete a quick one-time PennID verification before borrowing books from Glover Library.
+              Please complete a quick one-time PennID verification before requesting books from Glover Library.
             </p>
             <button 
               onClick={() => setActiveModal('verify')}
@@ -1278,7 +1273,7 @@ export default function Home() {
         </div>
       )}
 
-      {/* MODAL 8: Product Detail Page (PDP) */}
+      {/* MODAL 7: Product Detail Page (PDP) */}
       {activeModal === 'pdp' && selectedBook && (
         <div className="fixed inset-0 bg-wharton-navy/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-canvas border border-wharton-navy max-w-lg w-full p-8 shadow-2xl relative">
@@ -1312,7 +1307,7 @@ export default function Home() {
             <div className="pt-4 border-t border-wharton-navy/10 flex justify-between items-center text-xs">
               <div>
                 {selectedBook.isCheckedOut ? (
-                  <span className="text-wharton-red font-medium">● Borrowed</span>
+                  <span className="text-wharton-red font-medium">● Checked Out / Requested</span>
                 ) : (
                   <span className="text-emerald-700 font-medium">● Available</span>
                 )}
@@ -1322,14 +1317,14 @@ export default function Home() {
                   onClick={() => handleSimulateReturnScan(selectedBook)}
                   className="bg-emerald-700 text-white px-4 py-2 text-xs uppercase tracking-wider hover:bg-emerald-800 transition-colors flex items-center gap-2"
                 >
-                  <RotateCcw className="w-4 h-4" /> Scan to Return
+                  <RotateCcw className="w-4 h-4" /> Return Book
                 </button>
               ) : (
                 <button 
-                  onClick={() => handleSimulateScan(selectedBook)}
+                  onClick={() => handleRequestBook(selectedBook)}
                   className="bg-wharton-navy text-white px-4 py-2 text-xs uppercase tracking-wider hover:bg-wharton-red transition-colors flex items-center gap-2"
                 >
-                  <Radio className="w-4 h-4" /> Scan Tag to Borrow
+                  <BookOpen className="w-4 h-4" /> Request Book
                 </button>
               )}
             </div>
@@ -1337,7 +1332,7 @@ export default function Home() {
         </div>
       )}
 
-      {/* MODAL 9: Checkout Confirmation Modal */}
+      {/* MODAL 8: Request Confirmation Modal */}
       {activeModal === 'checkout' && selectedBook && (
         <div className="fixed inset-0 bg-wharton-navy/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-canvas border border-wharton-navy max-w-md w-full p-6 shadow-2xl relative">
@@ -1345,25 +1340,23 @@ export default function Home() {
               <X className="w-5 h-5" />
             </button>
             
-            <div className="flex items-center gap-2 text-emerald-700 text-xs uppercase tracking-widest font-semibold mb-1">
-              <CheckCircle2 className="w-4 h-4" /> Tag Recognized
+            <div className="flex items-center gap-2 text-wharton-red text-xs uppercase tracking-widest font-semibold mb-1">
+              <Calendar className="w-4 h-4" /> Request for Class Weekend Pickup
             </div>
             <h3 className="font-serif text-2xl text-wharton-navy mt-1 mb-4">{selectedBook.title}</h3>
 
             <div className="bg-white p-4 border border-wharton-navy/10 space-y-2.5 text-xs mb-4">
               <div className="flex justify-between"><span className="text-subtle">Author:</span> <span className="font-medium">{selectedBook.author}</span></div>
-              <div className="flex justify-between"><span className="text-subtle">Shelf Location:</span> <span className="font-medium text-wharton-red">{selectedBook.shelf}</span></div>
-              <div className="flex justify-between"><span className="text-subtle">Pickup Desk:</span> <span className="font-medium">Convene, 4th floor — Front Desk</span></div>
+              <div className="flex justify-between"><span className="text-subtle">Pickup Location:</span> <span className="font-medium text-wharton-navy">Convene Floor 4 Reception</span></div>
               <div className="flex justify-between"><span className="text-subtle">Patron:</span> <span className="font-medium">{user.name || 'Gerald Glover'} ({user.cohort})</span></div>
-              <div className="flex justify-between pt-2 border-t border-wharton-navy/10 font-semibold text-wharton-navy">
-                <span className="flex items-center gap-1 text-wharton-red"><Calendar className="w-3.5 h-3.5" /> Due Date (28 Days):</span> 
-                <span>{getCalculatedDueDate(pickupDate)}</span>
+              <div className="pt-2 border-t border-wharton-navy/10 text-[11px] text-subtle leading-relaxed">
+                Staff will bring your book to Convene Floor 4 Reception and email you once it is ready. Loan period starts at pickup (<strong>28 days</strong> standard, or <strong>14 days</strong> if waitlisted).
               </div>
             </div>
 
             <div className="mb-5">
               <label className="block text-[10px] uppercase tracking-wider text-subtle font-semibold mb-1">
-                Class Weekend Pickup Date *
+                Preferred Class Weekend Pickup *
               </label>
               <select
                 required
@@ -1383,13 +1376,13 @@ export default function Home() {
               onClick={() => handleCheckout(selectedBook.id)}
               className="w-full bg-wharton-navy text-white py-3 text-xs uppercase tracking-wider hover:bg-wharton-red transition-colors flex items-center justify-center gap-2 font-semibold"
             >
-              <CheckCircle2 className="w-4 h-4" /> BORROW
+              <CheckCircle2 className="w-4 h-4" /> SUBMIT REQUEST
             </button>
           </div>
         </div>
       )}
 
-      {/* MODAL 10: Return Confirmation Modal */}
+      {/* MODAL 9: Return Confirmation Modal */}
       {activeModal === 'return-confirm' && selectedBook && (
         <div className="fixed inset-0 bg-wharton-navy/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-canvas border border-wharton-navy max-w-md w-full p-6 shadow-2xl relative">
@@ -1398,20 +1391,20 @@ export default function Home() {
             </button>
             
             <div className="flex items-center gap-2 text-emerald-700 text-xs uppercase tracking-widest font-semibold mb-1">
-              <CheckCircle2 className="w-4 h-4" /> Return Tag Recognized
+              <CheckCircle2 className="w-4 h-4" /> Return Confirmation
             </div>
             <h3 className="font-serif text-2xl text-wharton-navy mt-1 mb-4">{selectedBook.title}</h3>
 
             <div className="bg-white p-4 border border-wharton-navy/10 space-y-2 text-xs mb-6">
               <div className="flex justify-between"><span className="text-subtle">Author:</span> <span className="font-medium">{selectedBook.author}</span></div>
-              <div className="flex justify-between"><span className="text-subtle">Shelf Location:</span> <span className="font-medium text-wharton-red">{selectedBook.shelf}</span></div>
+              <div className="flex justify-between"><span className="text-subtle">Drop-off Location:</span> <span className="font-medium text-wharton-navy">Convene Floor 4 Reception</span></div>
             </div>
 
             <button 
               onClick={() => handleConfirmReturn(selectedBook.id)}
               className="w-full bg-emerald-700 text-white py-3 text-xs uppercase tracking-wider hover:bg-emerald-800 transition-colors flex items-center justify-center gap-2 font-semibold"
             >
-              <CheckCircle2 className="w-4 h-4" /> RETURNED TO SHELF
+              <CheckCircle2 className="w-4 h-4" /> CONFIRM RETURN
             </button>
           </div>
         </div>
@@ -1419,7 +1412,7 @@ export default function Home() {
 
       {/* Footer */}
       <footer className="border-t border-wharton-navy/10 py-8 px-6 md:px-16 text-center text-xs text-subtle">
-        <p>Glover Library • WEMBA Executive MBA Program • 2 Harrison St, San Francisco</p>
+        <p>Glover Library • WEMBA Executive MBA Program • Convene Floor 4 Reception (100 Stockton), San Francisco</p>
         <p className="mt-1 font-medium text-wharton-navy">App developed by Pooja S • Curated by Gerald Glover (WG’26)</p>
       </footer>
     </div>
