@@ -17,7 +17,8 @@ import {
   Calendar, 
   ShieldAlert,
   BookOpen,
-  UserCheck
+  UserCheck,
+  Clock
 } from 'lucide-react';
 
 interface Book {
@@ -80,6 +81,9 @@ export default function Home() {
   // Verification Inline Error State
   const [verifyError, setVerifyError] = useState('');
 
+  // Waitlist Confirmation Toast State
+  const [waitlistToast, setWaitlistToast] = useState<string | null>(null);
+
   // Class Weekend Pickup Date State
   const todayStr = new Date().toISOString().split('T')[0];
   const upcomingDates = CLASS_WEEKEND_OPTIONS.filter((opt) => opt.value >= todayStr);
@@ -94,7 +98,7 @@ export default function Home() {
 
   // Active Modals & Filters
   const [activeModal, setActiveModal] = useState<
-    'verify' | 'pdp' | 'return-scanning' | 'checkout' | 'return-confirm' | 'donate' | 'admin-login' | 'admin-panel' | 'verify-reminder' | null
+    'verify' | 'pdp' | 'return-scanning' | 'checkout' | 'waitlist' | 'return-confirm' | 'donate' | 'admin-login' | 'admin-panel' | 'verify-reminder' | null
   >(null);
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -206,7 +210,7 @@ export default function Home() {
     localStorage.setItem('glover_library_user', JSON.stringify(updatedUser));
 
     if (selectedBook) {
-      setActiveModal('checkout');
+      setActiveModal(selectedBook.isCheckedOut ? 'waitlist' : 'checkout');
     } else {
       setActiveModal(null);
     }
@@ -379,7 +383,7 @@ export default function Home() {
   const handleExportCSV = () => {
     const headers = ["ID,Title,Author,ISBN,Shelf,Status,CheckedOutBy,BorrowerEmail,DueDate\n"];
     const rows = books.map((b) =>
-      `"${b.id}","${b.title.replace(/"/g, '""')}","${b.author.replace(/"/g, '""')}","${b.isbn || ''}","${b.shelf}","${b.isCheckedOut ? 'Borrowed' : 'Available'}","${b.checkedOutBy || ''}","${b.borrowerEmail || ''}","${b.dueDate || ''}"`
+      `"${b.id}","${b.title.replace(/"/g, '""')}","${b.author.replace(/"/g, '""')}","${b.isbn || ''}","${b.shelf}","${b.isCheckedOut ? 'Unavailable' : 'Available'}","${b.checkedOutBy || ''}","${b.borrowerEmail || ''}","${b.dueDate || ''}"`
     );
     const blob = new Blob([...headers, rows.join("\n")], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
@@ -389,14 +393,15 @@ export default function Home() {
     a.click();
   };
 
-  const handleRequestBook = (book: Book) => {
+  // Opens Request Modal (if available) or Waitlist Modal (if unavailable)
+  const handleBookAction = (book: Book) => {
     setSelectedBook(book);
     setVerifyError('');
     const savedUser = localStorage.getItem('glover_library_user');
     const isVerified = user.isVerified || (savedUser && JSON.parse(savedUser).isVerified);
 
     if (isVerified) {
-      setActiveModal('checkout');
+      setActiveModal(book.isCheckedOut ? 'waitlist' : 'checkout');
     } else {
       setActiveModal('verify');
     }
@@ -429,7 +434,8 @@ export default function Home() {
     setActiveModal(null);
   };
 
-  const handleCheckout = async (bookId: string) => {
+  // Handles both standard Request and Waitlist join
+  const handleCheckout = async (bookId: string, isWaitlist = false) => {
     if (!user.isVerified) {
       setActiveModal('verify-reminder');
       return;
@@ -437,22 +443,30 @@ export default function Home() {
 
     const selectedWindowObj = upcomingDates.find((opt) => opt.value === pickupDate);
     const pickupWindowLabel = selectedWindowObj ? selectedWindowObj.label : pickupDate;
+    const submittedTitle = selectedBook?.title || 'Book';
 
-    setBooks((prev) =>
-      prev.map((b) =>
-        b.id === bookId
-          ? {
-              ...b,
-              isCheckedOut: true,
-              checkedOutBy: user.name || 'Gerald Glover',
-              borrowerEmail: user.email || '',
-              dueDate: ''
-            }
-          : b
-      )
-    );
+    if (!isWaitlist) {
+      setBooks((prev) =>
+        prev.map((b) =>
+          b.id === bookId
+            ? {
+                ...b,
+                isCheckedOut: true,
+                checkedOutBy: user.name || 'Gerald Glover',
+                borrowerEmail: user.email || '',
+                dueDate: ''
+              }
+            : b
+        )
+      );
+    }
 
     setActiveModal(null);
+
+    if (isWaitlist) {
+      setWaitlistToast(`You're on the waitlist for "${submittedTitle}". We'll email you as soon as it's returned.`);
+      setTimeout(() => setWaitlistToast(null), 6000);
+    }
 
     try {
       await fetch('/api/send-checkout', {
@@ -462,16 +476,16 @@ export default function Home() {
           userEmail: user.email,
           userName: user.name || 'WEMBA Patron',
           pennKey: user.email ? user.email.split('@')[0] : '',
-          bookTitle: selectedBook?.title || 'Book',
+          bookTitle: submittedTitle,
           bookAuthor: selectedBook?.author || '',
           shelf: selectedBook?.shelf || 'Off-Site Storage',
           pickupWindow: pickupWindowLabel,
           pickupDate: pickupDate,
-          status: 'Requested'
+          status: isWaitlist ? 'Waitlisted' : 'Requested'
         }),
       });
     } catch (err) {
-      console.error("Failed to trigger request email", err);
+      console.error("Failed to trigger request/waitlist email", err);
     }
   };
 
@@ -517,6 +531,19 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-canvas text-charcoal font-sans selection:bg-wharton-red selection:text-white overflow-x-hidden">
+      {/* Waitlist Confirmation Toast Banner */}
+      {waitlistToast && (
+        <div className="fixed bottom-5 right-5 left-5 sm:left-auto sm:max-w-md bg-wharton-navy text-white border-l-4 border-wharton-red p-4 shadow-2xl z-50 flex items-start justify-between gap-3 text-xs">
+          <div className="flex items-start gap-2.5">
+            <Clock className="w-4 h-4 text-wharton-red shrink-0 mt-0.5" />
+            <span className="leading-relaxed">{waitlistToast}</span>
+          </div>
+          <button onClick={() => setWaitlistToast(null)} className="text-white/60 hover:text-white">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {/* Header / Brand Nav */}
       <header className="border-b border-wharton-navy/10 px-4 py-6 sm:px-6 md:py-8 md:px-16 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
         <div className="w-full md:w-auto">
@@ -631,7 +658,7 @@ export default function Home() {
             <div 
               key={book.id} 
               className={`bg-white p-5 sm:p-6 border transition-all flex flex-col justify-between ${
-                book.isCheckedOut ? 'border-dashed border-wharton-navy/30 bg-white/50' : 'border-wharton-navy/10 hover:border-wharton-navy'
+                book.isCheckedOut ? 'border-dashed border-wharton-navy/30 bg-white/60' : 'border-wharton-navy/10 hover:border-wharton-navy'
               }`}
             >
               <div>
@@ -664,7 +691,7 @@ export default function Home() {
                 <div>
                   {book.isCheckedOut ? (
                     <span className="text-wharton-red font-medium flex items-center gap-1">
-                      ● Checked Out / Requested
+                      ● Unavailable
                     </span>
                   ) : (
                     <span className="text-emerald-700 font-medium flex items-center gap-1">
@@ -674,14 +701,14 @@ export default function Home() {
                 </div>
                 {book.isCheckedOut ? (
                   <button 
-                    onClick={() => handleSimulateReturnScan(book)}
-                    className="bg-emerald-700 text-white px-3 py-2 sm:py-1.5 text-xs uppercase tracking-wider hover:bg-emerald-800 transition-colors flex items-center gap-1.5 shrink-0"
+                    onClick={() => handleBookAction(book)}
+                    className="border border-wharton-navy text-wharton-navy px-3 py-2 sm:py-1.5 text-xs uppercase tracking-wider hover:bg-wharton-navy hover:text-white transition-colors flex items-center gap-1.5 shrink-0 font-medium"
                   >
-                    <RotateCcw className="w-3.5 h-3.5" /> Return
+                    <Clock className="w-3.5 h-3.5 text-wharton-red" /> Waitlist
                   </button>
                 ) : (
                   <button 
-                    onClick={() => handleRequestBook(book)}
+                    onClick={() => handleBookAction(book)}
                     className="bg-wharton-navy text-white px-3 py-2 sm:py-1.5 text-xs uppercase tracking-wider hover:bg-wharton-red transition-colors flex items-center gap-1.5 shrink-0"
                   >
                     <BookOpen className="w-3.5 h-3.5" /> Request
@@ -778,7 +805,7 @@ export default function Home() {
                   onClick={() => setAdminStockFilter('checked-out')}
                   className={`px-3 py-1 border ${adminStockFilter === 'checked-out' ? 'bg-wharton-red text-white' : 'bg-white'}`}
                 >
-                  Borrowed ({books.filter((b) => b.isCheckedOut).length})
+                  Unavailable ({books.filter((b) => b.isCheckedOut).length})
                 </button>
               </div>
             </div>
@@ -804,7 +831,7 @@ export default function Home() {
                       <td className="p-3 text-wharton-red font-medium">{b.shelf}</td>
                       <td className="p-3">
                         {b.isCheckedOut ? (
-                          <span className="text-wharton-red font-semibold">● Checked Out</span>
+                          <span className="text-wharton-red font-semibold">● Unavailable</span>
                         ) : (
                           <span className="text-emerald-700 font-semibold">● Available</span>
                         )}
@@ -1088,21 +1115,21 @@ export default function Home() {
             <div className="pt-4 border-t border-wharton-navy/10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
               <div>
                 {selectedBook.isCheckedOut ? (
-                  <span className="text-wharton-red font-medium">● Checked Out / Requested</span>
+                  <span className="text-wharton-red font-medium">● Unavailable</span>
                 ) : (
                   <span className="text-emerald-700 font-medium">● Available</span>
                 )}
               </div>
               {selectedBook.isCheckedOut ? (
                 <button 
-                  onClick={() => handleSimulateReturnScan(selectedBook)}
-                  className="w-full sm:w-auto justify-center bg-emerald-700 text-white px-4 py-2.5 sm:py-2 text-xs uppercase tracking-wider hover:bg-emerald-800 transition-colors flex items-center gap-2"
+                  onClick={() => handleBookAction(selectedBook)}
+                  className="w-full sm:w-auto justify-center border border-wharton-navy text-wharton-navy px-4 py-2.5 sm:py-2 text-xs uppercase tracking-wider hover:bg-wharton-navy hover:text-white transition-colors flex items-center gap-2 font-medium"
                 >
-                  <RotateCcw className="w-4 h-4" /> Return Book
+                  <Clock className="w-4 h-4 text-wharton-red" /> Join Waitlist
                 </button>
               ) : (
                 <button 
-                  onClick={() => handleRequestBook(selectedBook)}
+                  onClick={() => handleBookAction(selectedBook)}
                   className="w-full sm:w-auto justify-center bg-wharton-navy text-white px-4 py-2.5 sm:py-2 text-xs uppercase tracking-wider hover:bg-wharton-red transition-colors flex items-center gap-2"
                 >
                   <BookOpen className="w-4 h-4" /> Request Book
@@ -1113,7 +1140,7 @@ export default function Home() {
         </div>
       )}
 
-      {/* MODAL 8: Request Confirmation Modal */}
+      {/* MODAL 8: Request Confirmation Modal (Available Books) */}
       {activeModal === 'checkout' && selectedBook && (
         <div className="fixed inset-0 bg-wharton-navy/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-canvas border border-wharton-navy max-w-md w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
@@ -1155,10 +1182,61 @@ export default function Home() {
             </div>
 
             <button 
-              onClick={() => handleCheckout(selectedBook.id)}
+              onClick={() => handleCheckout(selectedBook.id, false)}
               className="w-full bg-wharton-navy text-white py-3 text-xs uppercase tracking-wider hover:bg-wharton-red transition-colors flex items-center justify-center gap-2 font-semibold"
             >
               <CheckCircle2 className="w-4 h-4" /> SUBMIT REQUEST
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 8B: Waitlist Confirmation Modal (Unavailable / Checked-Out Books) */}
+      {activeModal === 'waitlist' && selectedBook && (
+        <div className="fixed inset-0 bg-wharton-navy/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-canvas border border-wharton-navy max-w-md w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button onClick={() => setActiveModal(null)} className="absolute top-4 right-4 text-wharton-navy/50 hover:text-wharton-navy p-1">
+              <X className="w-5 h-5" />
+            </button>
+            
+            <div className="flex items-center gap-2 text-wharton-red text-xs uppercase tracking-widest font-semibold mb-1 pr-6">
+              <Clock className="w-4 h-4 shrink-0" /> Join Waitlist
+            </div>
+            <h3 className="font-serif text-xl sm:text-2xl text-wharton-navy mt-1 mb-4">{selectedBook.title}</h3>
+
+            <div className="bg-white p-3.5 sm:p-4 border border-wharton-navy/10 space-y-2.5 text-xs mb-4">
+              <div className="flex justify-between gap-2"><span className="text-subtle">Author:</span> <span className="font-medium text-right">{selectedBook.author}</span></div>
+              <div className="flex justify-between gap-2"><span className="text-subtle">Current Status:</span> <span className="font-semibold text-wharton-red text-right">Unavailable</span></div>
+              <div className="flex justify-between gap-2"><span className="text-subtle">Patron:</span> <span className="font-medium text-right">{user.name}</span></div>
+              <div className="flex justify-between gap-2"><span className="text-subtle">Penn Email:</span> <span className="font-medium text-right">{user.email}</span></div>
+              <div className="pt-2 border-t border-wharton-navy/10 text-[11px] text-subtle leading-relaxed">
+                This volume is currently checked out. Joining the waitlist reserves your spot in line—we will email you once it is returned to <strong>Convene Floor 4 Reception</strong>.
+              </div>
+            </div>
+
+            <div className="mb-5">
+              <label className="block text-[10px] uppercase tracking-wider text-subtle font-semibold mb-1">
+                Earliest Preferred Pickup Weekend *
+              </label>
+              <select
+                required
+                value={pickupDate}
+                onChange={(e) => setPickupDate(e.target.value)}
+                className="w-full bg-white border border-wharton-navy/20 p-2.5 font-serif text-base sm:text-xs text-wharton-navy focus:outline-none focus:border-wharton-navy"
+              >
+                {upcomingDates.map((dateObj) => (
+                  <option key={dateObj.value} value={dateObj.value}>
+                    {dateObj.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <button 
+              onClick={() => handleCheckout(selectedBook.id, true)}
+              className="w-full bg-wharton-navy text-white py-3 text-xs uppercase tracking-wider hover:bg-wharton-red transition-colors flex items-center justify-center gap-2 font-semibold"
+            >
+              <Clock className="w-4 h-4" /> JOIN WAITLIST
             </button>
           </div>
         </div>
